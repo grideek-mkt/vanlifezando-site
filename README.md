@@ -11,11 +11,15 @@ Este branch NÃO é publicado (a Hostinger publica só o `main`). Aqui ficam os 
 - `dados/imgmap.json` — mapa id do blob → nome do arquivo WebP. `dados/ids.txt` — lista de blobs usados.
 - `test/` — testes de interação (`i.js`), fallback Safari (`fx.js`) e geral (`t.js`).
 
+- `build/publicar.sh` — gera, valida (SEO + testes) e, com `--push`, publica no `main`. Problema crítico bloqueia.
+- `conteudo/paginas.json` — fonte única dos metadados de SEO de cada página. `conteudo/site.json` — dados do site, estatísticas (desligadas), verificações. `conteudo/redirecionamentos.json` — 301. `conteudo/htaccess.base` — base do `.htaccess`.
+- `seo/validar.js` (técnico, bloqueia), `seo/artigo.js` (editorial, só avisa), `seo/performance.js` (LCP/CLS).
+- `dados/datas.json` — datas de publicação/atualização por página (o build atualiza sozinho; copiar para `<S>/site/datas.json`).
+- Regras permanentes: `CLAUDE.md`.
+
 ## Como refazer o site numa sessão nova
 1. Baixar os arquivos do artifact Design (https://claude.ai/artifact/QjphKWt6rhRSmbuPcuism2) com Artifact `read` (paths `*.dc.html` + blobs usados).
-2. Ajustar no topo de `build/build.js` as constantes `S`, `P` (pasta das `.dc.html`) e `OUT` para os caminhos da sessão nova; idem em `imgs.py` e `aplicar.py`.
-3. `python3 build/imgs.py` (se houver imagens novas) → `node build/build.js`.
-4. Testar com `build/serve.sh` + `node test/i.js`.
-5. Copiar `out/.` para o branch `main` do repo, commit e push → a Hostinger publica sozinha.
+2. Montar a pasta de trabalho `<S>/site/` com `build/`, `src/`, `test/`, `conteudo/`, `seo/` deste branch e `imgmap.json`, `ids.txt`, `datas.json` de `dados/`. Passar os caminhos por variável: `VLZ_S=<S> VLZ_P=<pasta das .dc.html>` (ou ajustar os padrões no topo de `build/build.js`, `build/publicar.sh` e `aplicar.py`).
+3. `bash build/publicar.sh` (gera + valida + testa) e, autorizado, `bash build/publicar.sh --push`.
 
 Páginas oficiais: Main (início), PostCores (Dolomitas), VidaNaEstradaB, Sobre, Contato, Privacidade, Cookies.

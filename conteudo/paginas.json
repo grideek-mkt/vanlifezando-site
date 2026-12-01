@@ -1,0 +1,40 @@
+{
+  "_leia": "Fonte única dos metadados de SEO. Cada chave é o nome da página no protótipo (<chave>.dc.html). Campos: slug (endereço, nunca mudar sem redirecionamento), tipo (home|artigo|sobre|contato|legal), titulo_seo (opcional; se vazio usa o <title> do protótipo), descricao (120–160 caracteres), palavra_chave e secundarias (planejamento editorial; não viram meta keywords), autor (pessoa real), publicado (AAAA-MM-DD), categoria, indexar (false = noindex e fora do sitemap), imagem/imagem_alt (opcionais: imagem de compartilhamento; se vazias usa a 1ª foto da página e o alt dela), og_titulo/og_descricao (opcionais, só para redes sociais). A data de atualização é automática (datas.json).",
+  "Main": {
+    "slug": "", "tipo": "home",
+    "descricao": "Nica e Bruno moram num motorhome que construíram sozinhos. Roteiros reais, custos de verdade e guias para você viajar ou construir o seu.",
+    "palavra_chave": "vida na estrada de motorhome", "secundarias": ["motorhome pela Europa", "morar em motorhome na Europa"],
+    "autor": "Nica e Bruno", "publicado": "2026-11-23", "indexar": true
+  },
+  "PostCores": {
+    "slug": "dolomitas-de-motorhome", "tipo": "artigo", "categoria": "Roteiros de viagem",
+    "descricao": "30 dias nas Dolomitas de motorhome: Tre Cime, Braies, Seceda, onde dormir, reservas e custos reais. O que a gente queria saber antes de ir.",
+    "palavra_chave": "dolomitas de motorhome", "secundarias": ["motorhome nas dolomitas onde dormir", "tre cime di lavaredo", "lago di braies", "quando ir para as dolomitas", "onde ficar nas dolomitas", "guia dolomitas pdf"],
+    "autor": "Nica", "publicado": "2026-11-23", "indexar": true
+  },
+  "VidaNaEstradaB": {
+    "slug": "vida-na-estrada", "tipo": "artigo", "categoria": "Construção de motorhome",
+    "descricao": "Construímos nossa casa sobre rodas sozinhos em 6 meses. Custos reais, erros, elétrica, água e gás, e quanto custa viver na estrada.",
+    "palavra_chave": "quanto custa viver em motorhome", "secundarias": ["como construir motorhome do zero", "elétrica para motorhome", "guia construção motorhome", "vida na estrada van"],
+    "autor": "Nica e Bruno", "publicado": "2026-11-23", "indexar": true
+  },
+  "Sobre": {
+    "slug": "sobre-nos", "tipo": "sobre", "titulo_seo": "Sobre nós: o casal brasileiro por trás do Vanlifezando",
+    "descricao": "Da festa de Dia dos Namorados à vida num motorhome pela Europa. Conheça a história da Nica e do Bruno.",
+    "palavra_chave": "casal brasileiro viajando de motorhome", "secundarias": ["morar em motorhome na Europa"],
+    "autor": "Nica e Bruno", "publicado": "2026-11-23", "indexar": true
+  },
+  "Contato": {
+    "slug": "contato", "tipo": "contato", "titulo_seo": "Contato: fale com a Nica e o Bruno · Vanlifezando",
+    "descricao": "Parcerias, publicidade ou dúvidas sobre motorhome e viagens. Fale com a Nica e o Bruno.",
+    "autor": "Nica e Bruno", "publicado": "2026-11-23", "indexar": true
+  },
+  "Privacidade": {
+    "slug": "politica-de-privacidade", "tipo": "legal", "titulo_seo": "Política de privacidade · Vanlifezando",
+    "descricao": "Como o Vanlifezando trata os seus dados, conforme a LGPD e o GDPR.", "indexar": false
+  },
+  "Cookies": {
+    "slug": "politica-de-cookies", "tipo": "legal", "titulo_seo": "Política de cookies · Vanlifezando",
+    "descricao": "Quais cookies usamos e como aceitar ou recusar.", "indexar": false
+  }
+}

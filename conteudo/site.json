@@ -1,0 +1,13 @@
+{
+  "_leia": "Configuração do site. Estatísticas (ga4 = ID 'G-XXXX', clarity = ID do projeto) ficam DESLIGADAS enquanto vazias. Ao preencher: o build liga o aviso de cookies com aceitar/recusar e só carrega as ferramentas depois do aceite; ANTES de publicar, atualizar as políticas de privacidade e de cookies (a validação bloqueia se elas ainda disserem que o site não usa estatísticas). bing_verificacao/google_verificacao: códigos de verificação por meta tag, só se precisar.",
+  "url": "https://vanlifezando.com",
+  "nome": "Vanlifezando",
+  "email": "vanlifezando@gmail.com",
+  "redes": ["https://www.instagram.com/vanlifezando/", "https://www.youtube.com/@vanlifezando", "https://www.tiktok.com/@vanlifezando"],
+  "pessoas": [{"nome": "Nica"}, {"nome": "Bruno"}],
+  "imagem_padrao": "assets/img/selfie-nica-bruno-sorrindo-alto-montanha-picos.webp",
+  "ga4": "",
+  "clarity": "",
+  "bing_verificacao": "",
+  "google_verificacao": ""
+}

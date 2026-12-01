@@ -35,4 +35,4 @@ console.log('erros2',await p.locator('[aria-invalid=true]').count(), 'valor emai
 await p.screenshot({path:__dirname+'/form.png',fullPage:true});
 const pa=await p.locator(sel('prox4')).count();if(pa){await p.locator(sel('prox4')).first().click();await p.waitForTimeout(200);console.log('foto4 ok')}
 await p.close();
-console.log('ERRS',errs);await b.close();})();
+console.log('ERRS',errs);await b.close();if(errs.length)process.exit(1);})();

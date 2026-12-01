@@ -1,7 +1,7 @@
 import re,os,json,unicodedata,sys
 from PIL import Image
 S=sys.argv[1];P=sys.argv[2]
-pages=['Main','PostCores','VidaNaEstradaB','Sobre','Contato','Privacidade','Cookies']
+pages=[k for k in json.load(open(f'{S}/site/conteudo/paginas.json',encoding='utf8')) if not k.startswith('_')]  # lista vem de conteudo/paginas.json
 src=''.join(open(f'{P}/{p}.dc.html',encoding='utf8').read() for p in pages)
 ids=open(f'{S}/site/ids.txt').read().split()
 def slug(t):

@@ -1,0 +1,4 @@
+{
+  "_leia": "Redirecionamentos 301. Quando um endereço público mudar, adicione {\"de\": \"/endereco-antigo/\", \"para\": \"/endereco-novo/\"}. O build escreve no .htaccess e a validação confere que o destino existe.",
+  "lista": []
+}
