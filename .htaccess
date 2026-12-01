@@ -1,6 +1,7 @@
 # Vanlifezando — site estático
 Options -Indexes
 DirectoryIndex index.html
+ErrorDocument 404 /404.html
 
 # Sempre https://vanlifezando.com (sem www e com cadeado)
 RewriteEngine On
@@ -17,4 +18,12 @@ RewriteRule ^ https://vanlifezando.com%{REQUEST_URI} [L,R=301]
   ExpiresByType image/svg+xml "access plus 1 year"
   ExpiresByType application/javascript "access plus 1 month"
   ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType application/xml "access plus 0 seconds"
+  ExpiresByType application/rss+xml "access plus 0 seconds"
 </IfModule>
+
+# feed RSS com o tipo certo
+AddType application/rss+xml .xml
+<Files "sitemap.xml">
+  ForceType application/xml
+</Files>
