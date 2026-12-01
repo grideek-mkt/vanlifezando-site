@@ -7,6 +7,10 @@ const SITE = 'https://vanlifezando.com';
 const SAME = ['https://www.instagram.com/vanlifezando/', 'https://www.youtube.com/@vanlifezando', 'https://www.tiktok.com/@vanlifezando'];
 const VER = require('crypto').createHash('md5').update(fs.readFileSync(S + '/site/src/vlz.js')).digest('hex').slice(0, 8);
 const IMG = JSON.parse(fs.readFileSync(S + '/site/imgmap.json', 'utf8'));
+// datas de publicação e de última mudança real de cada página (o sitemap e o Google usam isto)
+const DATAS_F = S + '/site/datas.json';
+const DATAS = fs.existsSync(DATAS_F) ? JSON.parse(fs.readFileSync(DATAS_F, 'utf8')) : {};
+const HOJE = new Date().toISOString().slice(0, 10);
 
 const PAGES = {
   Main: { dir: '', desc: 'Nica e Bruno moram num motorhome que construíram sozinhos. Roteiros reais, custos de verdade e guias para você viajar ou construir o seu.' },
@@ -73,13 +77,21 @@ function rewrite(txt, depth) {
     const ogRel = (tpl.match(/<img[^>]+src="([^"]+\.webp)"/) || [])[1];
     const ogImg = ogRel ? SITE + '/' + ogRel.replace(/^(\.\.\/)+/, '') : '';
     const url = SITE + '/' + (cfg.dir ? cfg.dir + '/' : '');
+    const hash = require('crypto').createHash('md5').update(JSON.stringify([title, cfg.desc, tpl, code])).digest('hex');
+    const dt = DATAS[cfg.dir] || (DATAS[cfg.dir] = {});
+    if (!dt.publicado) dt.publicado = HOJE;
+    if (dt.hash !== hash) { dt.hash = hash; dt.modificado = HOJE; }
+    if (!dt.modificado) dt.modificado = dt.publicado;
     let ld = null;
     if (k === 'Main') ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Vanlifezando', url, inLanguage: 'pt-BR', description: cfg.desc,
       publisher: { '@type': 'Organization', name: 'Vanlifezando', url: SITE, sameAs: SAME } };
     else if (cfg.type === 'article') ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: title, description: cfg.desc, image: ogImg || undefined,
-      inLanguage: 'pt-BR', mainEntityOfPage: url, url, author: { '@type': 'Person', name: cfg.autor || 'Nica' },
-      publisher: { '@type': 'Organization', name: 'Vanlifezando', url: SITE } };
-    sitemap.push({ url, noindex: !!cfg.noindex });
+      inLanguage: 'pt-BR', mainEntityOfPage: url, url, datePublished: dt.publicado, dateModified: dt.modificado,
+      author: { '@type': 'Person', name: cfg.autor || 'Nica', url: SITE + '/sobre-nos/' },
+      publisher: { '@type': 'Organization', name: 'Vanlifezando', url: SITE, logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png' } } };
+    if (cfg.type === 'article') ld = [ld, { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Início', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: title, item: url }] }];
+    sitemap.push({ url, noindex: !!cfg.noindex, mod: dt.modificado, pub: dt.publicado, title, desc: cfg.desc, article: cfg.type === 'article', img: ogImg });
     const html = `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -94,12 +106,13 @@ ${cfg.noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}<link re
 <meta property="og:type" content="${cfg.type || 'website'}">
 <meta property="og:title" content="${escAttr(title)}">
 <meta property="og:description" content="${escAttr(cfg.desc)}">
-${ogImg ? `<meta property="og:image" content="${escAttr(ogImg)}">\n` : ''}<meta name="twitter:card" content="summary_large_image">
+${cfg.type === 'article' ? `<meta property="article:published_time" content="${dt.publicado}">\n<meta property="article:modified_time" content="${dt.modificado}">\n` : ''}${ogImg ? `<meta property="og:image" content="${escAttr(ogImg)}">\n` : ''}<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#141B12">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="Vanlifezando" href="/feed.xml">
 ${ld ? `<script type="application/ld+json">${jsonSafe(ld)}</script>\n` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -119,9 +132,20 @@ ${styles}
     fs.writeFileSync(dir + '/index.html', html);
     built.push(dir + '/index.html');
   }
-  const hoje = new Date().toISOString().slice(0, 10);
-  fs.writeFileSync(OUT + '/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    sitemap.filter(x => !x.noindex).map(x => `  <url><loc>${x.url}</loc><lastmod>${hoje}</lastmod></url>`).join('\n') + '\n</urlset>\n');
+  fs.writeFileSync(DATAS_F, JSON.stringify(DATAS, null, 2) + '\n');
+  const idx = sitemap.filter(x => !x.noindex);
+  // sitemap: cada página com a data da última mudança real (não a data do build)
+  fs.writeFileSync(OUT + '/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
+    idx.map(x => `  <url><loc>${x.url}</loc><lastmod>${x.mod}</lastmod>${x.img ? `<image:image><image:loc>${escAttr(x.img)}</image:loc></image:image>` : ''}</url>`).join('\n') + '\n</urlset>\n');
+  // feed RSS dos artigos, do mais novo para o mais antigo (o Google também aceita como sitemap)
+  const rfc = d => new Date(d + 'T09:00:00Z').toUTCString();
+  const arts = idx.filter(x => x.article).sort((a, b) => b.pub.localeCompare(a.pub));
+  const xe = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  fs.writeFileSync(OUT + '/feed.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n<title>Vanlifezando</title>\n<link>${SITE}/</link>\n<description>${xe(PAGES.Main.desc)}</description>\n<language>pt-BR</language>\n<atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml"/>\n` +
+    (arts.length ? `<lastBuildDate>${rfc(arts.map(a => a.mod).sort().pop())}</lastBuildDate>\n` : '') +
+    arts.map(a => `<item><title>${xe(a.title)}</title><link>${a.url}</link><guid isPermaLink="true">${a.url}</guid><pubDate>${rfc(a.pub)}</pubDate><description>${xe(a.desc)}</description></item>`).join('\n') + '\n</channel>\n</rss>\n');
+  // página 404 da marca (não indexada)
+  fs.writeFileSync(OUT + '/404.html', `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Página não encontrada · Vanlifezando</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#141B12;color:#F6ECDF;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px}h1{font-family:Georgia,serif;font-size:34px;margin:0 0 12px}p{color:#cfc6b4;margin:0 0 24px;line-height:1.5}a{display:inline-block;margin:6px;padding:12px 20px;border-radius:999px;background:#DDA15E;color:#141B12;font-weight:700;text-decoration:none}a.o{background:transparent;color:#DDA15E;border:1px solid #DDA15E}</style></head><body><div><h1>Essa estrada não existe</h1><p>A página que você procurou mudou de lugar ou nunca existiu.</p><a href="/">Ir para o início</a><a class="o" href="/dolomitas-de-motorhome/">Guia das Dolomitas</a><a class="o" href="/vida-na-estrada/">Vida na estrada</a></div></body></html>\n`);
   // pré-renderiza o conteúdo (Google e quem abre sem JavaScript veem tudo)
   const b = await chromium.launch();
   for (const f of built) {
