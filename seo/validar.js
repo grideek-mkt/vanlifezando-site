@@ -60,7 +60,7 @@ for (const [u, p] of Object.entries(pages)) {
     if (alvo !== u) p.links.add(alvo);
     const arq = path.join(OUT, alvo.endsWith('/') ? alvo + 'index.html' : alvo);
     if (!fs.existsSync(arq)) C(u, `link interno quebrado: ${href}`);
-    else if (abs.hash && alvo === u && abs.hash.length > 1) { const id = decodeURIComponent(abs.hash.slice(1)); if (!corpo.includes(`id="${id}"`)) A(u, `âncora inexistente: ${abs.hash}`); }
+    else if (abs.hash && alvo === u && abs.hash.length > 1) { const id = decodeURIComponent(abs.hash.slice(1)); if (id !== 'preferencias-cookies' && !corpo.includes(`id="${id}"`)) A(u, `âncora inexistente: ${abs.hash}`); }
   }
   // JSON-LD
   for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
@@ -115,6 +115,8 @@ try { const conf = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'conteu
   const priv = pages['/politica-de-privacidade/']; const ck = pages['/politica-de-cookies/'];
   if ((conf.ga4 || conf.clarity)) {
     if (priv && /não usa nenhuma ferramenta de estatística/.test(priv.h)) C('/politica-de-privacidade/', 'GA4/Clarity ligados em site.json, mas a política diz que o site não usa estatísticas: atualize as políticas antes');
+    if (ck && /não usamos cookies opcionais|Estatísticas:<\/strong> hoje não usamos/.test(ck.h)) C('/politica-de-cookies/', 'GA4/Clarity ligados, mas a política de cookies diz que não há estatísticas');
+    if (ck && !/#preferencias-cookies/.test(ck.h)) C('/politica-de-cookies/', 'sem o link para mudar as preferências de cookies');
     if (!Object.values(pages).some(p => p.h.includes("vlz-consent"))) C('site', 'GA4/Clarity ligados sem o aviso de consentimento');
   } else if (Object.values(pages).some(p => /googletagmanager\.com\/gtag|clarity\.ms\/tag/.test(p.h) && !p.h.includes('vlz-consent'))) C('site', 'script de estatística carregado sem consentimento');
 } catch (e) { A('site.json', 'não foi possível ler: ' + e.message); }

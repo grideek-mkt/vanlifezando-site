@@ -21,8 +21,8 @@ function bar(){var d=document.createElement('div');d.id='vlz-cookies';d.setAttri
 d.innerHTML='<p>Usamos cookies de estatística (${[_c.ga4 && 'Google Analytics', _c.clarity && 'Microsoft Clarity'].filter(Boolean).join(' e ')}) só se você aceitar. <a href="/politica-de-cookies/">Saiba mais</a></p><div><button data-v="nao">Recusar</button><button data-v="sim">Aceitar</button></div>';
 d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:560px;margin:0 auto;background:#141B12;color:#F6ECDF;border:1px solid rgba(221,161,94,.55);border-radius:14px;padding:14px 16px;font:14px/1.45 Montserrat,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35)';
 d.querySelector('p').style.margin='0 0 10px';d.querySelector('a').style.color='#DDA15E';var bs=d.querySelectorAll('button');for(var i=0;i<bs.length;i++){bs[i].style.cssText='margin-right:8px;min-height:44px;padding:0 18px;border-radius:999px;font:700 14px Montserrat,system-ui,sans-serif;cursor:pointer;'+(bs[i].dataset.v==='sim'?'background:#DDA15E;color:#141B12;border:0':'background:transparent;color:#F6ECDF;border:1px solid rgba(246,236,223,.4)');
-bs[i].onclick=function(){set(this.dataset.v);d.remove();if(this.dataset.v==='sim')load();};}document.body.appendChild(d);}
-window.vlzCookies=function(){try{localStorage.removeItem(K)}catch(e){}bar();};
+bs[i].onclick=function(){var antes=get();set(this.dataset.v);d.remove();if(this.dataset.v==='sim')load();else if(antes==='sim'){document.cookie.split(';').forEach(function(x){var k=x.split('=')[0].trim();if(/^(_ga|_cl|CLID|MUID)/.test(k)){['',location.hostname,'.'+location.hostname.replace(/^www\\./,'')].forEach(function(dm){document.cookie=k+'=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'+(dm?'; domain='+dm:'');});}});location.reload();}};}document.body.appendChild(d);}
+window.vlzCookies=function(){var v=document.getElementById('vlz-cookies');if(v)v.remove();bar();};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href$="#preferencias-cookies"]');if(a){e.preventDefault();window.vlzCookies();}},true);
 var v=get();if(v==='sim')load();else if(!v){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bar);else bar();}})();</script>
 ` : '';
 
@@ -77,12 +77,34 @@ function rewrite(txt, depth) {
       code = code.replace(/(assets\/img\/)([^'"\/]+\.webp)/g, (m, dir, nome) => fs.existsSync(OUT + '/assets/img/m/' + nome) ? dir + 'm/' + nome : m);
     }
     if (k === 'Contato') {
+      // envio do formulário: Web3Forms (chave em conteudo/site.json); se falhar ou não houver chave, abre o app de e-mail
+      const W3F = JSON.stringify(CONF.web3forms || '');
       const a = "self.setState({ ct_tentou: true, ct_status: valido ? 'email' : '' });";
       if (!code.includes(a)) throw new Error('contato: envio mudou');
-      code = code.replace(a, a + " if (valido) { var assunto = cv('ct_assunto') || 'Contato pelo blog'; var corpo = cv('ct_msg') + '\\n\\n— ' + cv('ct_nome') + '\\n' + cv('ct_email') + (cv('ct_tel') ? '\\n' + cv('ct_tel') : ''); window.location.href = 'mailto:vanlifezando@gmail.com?subject=' + encodeURIComponent(assunto + ' · Vanlifezando') + '&body=' + encodeURIComponent(corpo); }");
+      code = code.replace(a, `if (st.ct_status === 'enviando') return; if (!valido) { self.setState({ ct_tentou: true, ct_status: '' }); return; }
+          var assunto = cv('ct_assunto') || 'Contato pelo blog'; var corpo = cv('ct_msg') + '\\n\\n— ' + cv('ct_nome') + '\\n' + cv('ct_email') + (cv('ct_tel') ? '\\n' + cv('ct_tel') : '');
+          var porEmail = function () { self.setState({ ct_tentou: true, ct_status: 'email' }); window.location.href = 'mailto:vanlifezando@gmail.com?subject=' + encodeURIComponent(assunto + ' · Vanlifezando') + '&body=' + encodeURIComponent(corpo); };
+          var chave = ${W3F}; if (!chave || !window.fetch) { porEmail(); return; }
+          self.setState({ ct_tentou: true, ct_status: 'enviando' });
+          fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ access_key: chave, subject: assunto + ' · Vanlifezando', from_name: 'Site Vanlifezando', name: cv('ct_nome'), email: cv('ct_email'), telefone: cv('ct_tel'), assunto: assunto, message: cv('ct_msg'), botcheck: '' }) })
+            .then(function (r) { return r.json(); })
+            .then(function (j) { if (j && j.success) self.setState({ ct_status: 'ok', ct_tentou: false, ct_nome: '', ct_email: '', ct_tel: '', ct_assunto: '', ct_msg: '' }); else porEmail(); })
+            .catch(porEmail);`);
+      const b = "mostrarAvisoEmail: st.ct_status === 'email',";
+      if (!code.includes(b)) throw new Error('contato: aviso (código) mudou');
+      code = code.replace(b, `mostrarAvisoEmail: !!st.ct_status,
+        avisoTitulo: st.ct_status === 'ok' ? 'Mensagem enviada!' : st.ct_status === 'enviando' ? 'Enviando…' : 'Abrimos o seu app de e-mail com a mensagem pronta,',
+        avisoTexto: st.ct_status === 'ok' ? ' Obrigada por escrever. A gente responde no seu e-mail assim que der.' : st.ct_status === 'enviando' ? '' : ' é só clicar em enviar. Se nada abriu, escreva direto para vanlifezando@gmail.com.',
+        textoBotao: st.ct_status === 'enviando' ? 'ENVIANDO…' : 'ENVIAR MENSAGEM',`);
       const t = /Tudo certo com o formulário! <strong>Neste protótipo[\s\S]*?continuam preenchidos\./;
       if (!t.test(tpl)) throw new Error('contato: aviso mudou');
-      tpl = tpl.replace(t, 'Tudo certo! <strong>Abrimos o seu app de e-mail com a mensagem pronta</strong>, é só clicar em enviar. Se nada abriu, escreva direto para <a href="mailto:vanlifezando@gmail.com" style="color: #DDA15E">vanlifezando@gmail.com</a>.');
+      tpl = tpl.replace(t, '<strong>{{avisoTitulo}}</strong>{{avisoTexto}}');
+      if (!tpl.includes('ENVIAR POR E-MAIL</button>')) throw new Error('contato: botão mudou');
+      tpl = tpl.replace('ENVIAR POR E-MAIL</button>', '{{textoBotao}}</button>');
+      const pv = 'Nada de lista de e-mails nem compartilhamento com terceiros.';
+      if (CONF.web3forms) { if (!tpl.includes(pv)) throw new Error('contato: frase de privacidade mudou');
+        tpl = tpl.replace(pv, 'Nada de lista de e-mails: o envio passa pelo serviço Web3Forms só para chegar até nós.'); }
     }
     let head = rewrite(helmet, depth);
     const links = (head.match(/<link[^>]*>/g) || []).join('\n');
