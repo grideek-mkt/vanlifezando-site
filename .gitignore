@@ -1,0 +1,13 @@
+img/*
+img_web/
+!img/.gitkeep
+*.pdf
+livro.html
+needs.json
+sumario.json
+capa.frag
+_capa_*
+Capa.html
+Capa.png
+livro_meta.json
+marcadores.json
